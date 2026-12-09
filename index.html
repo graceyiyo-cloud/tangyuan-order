@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冬至吃湯圓點餐</title>
+<meta name="claude:search" content="公司聚餐點餐頁：選便當、飲料（甜度冰塊、加料）和湯圓，即時計算總額與超出額度的差價。完成後產生已預先填好的 Google 表單連結送出。奶茶與鼠尾草綠的柔和手機點餐介面，類似外送點餐單。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫柔、輕鬆的同事點餐單
+   IDEA: 一張手寫感的點餐小單，勾完自動算錢
+   PICTURE: 點餐清單本身 + 底部收據條
+   COLOUR and TYPE: 奶油底、奶茶色、鼠尾草綠強調；Noto Sans TC
+   LAYOUT: 單欄，三段（便當／飲料／湯圓），底部固定結帳列 */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf6ef,#1d1b18);--card:light-dark(#fffdf9,#27241f);--line:light-dark(#e8dfd1,#3a352d);
+--ink:light-dark(#3d362e,#f1ebe1);--mute:light-dark(#8c8173,#a89e90);
+--sage:light-dark(#7f9a7f,#9db69c);--sageBg:light-dark(#e9f0e6,#2b3429);--milk:light-dark(#c9a98a,#c9a98a);--rose:light-dark(#c98b86,#e0a39d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:8px 0 6px;font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;color:var(--mute);font-size:14px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card)}
+.name{display:block;margin:0 0 28px}
+.name input{width:100%;font:inherit;font-size:17px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+section{margin:0 0 32px}
+h2{font-size:20px;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:13px;color:var(--mute);font-weight:400}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:none}
+.chips button{flex:none;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:8px;font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:52px;cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--sage);background:var(--sageBg);box-shadow:inset 0 0 0 1px var(--sage)}
+.opt .n{font-weight:500;line-height:1.3}
+.opt .t{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.opt:disabled{opacity:.45;cursor:default}
+.opt .p{white-space:nowrap;color:var(--milk);font-weight:700}
+.sub{margin-top:12px;padding:14px;border:1px dashed var(--line);border-radius:14px;display:grid;gap:12px}
+.sub[hidden]{display:none}
+.row{display:grid;gap:6px}
+.row>span{font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sage);color:#fff;border-color:var(--sage)}
+.seg button:disabled{opacity:.4;cursor:default}
+.fixed{font-size:14px;color:var(--mute)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(80,60,40,.06)}
+.bar .in{max-width:720px;margin:0 auto;display:grid;gap:8px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--mute)}
+.sum b{font-size:24px;color:var(--ink)}
+.sum .over{color:var(--rose);font-weight:700}
+.sum .ok{color:var(--sage);font-weight:500}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:var(--sage);color:#fff;text-decoration:none;font-weight:700;font-size:16px}
+.go[aria-disabled=true]{background:var(--line);color:var(--mute);pointer-events:none}
+.go svg{width:18px;height:18px}
+.picked{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>冬至吃湯圓</h1>
+  <div class="meta"><span class="pill">12/24（四）中午</span><span class="pill">額度 250 元，超額補差價</span><span class="pill">截止 12/18（五）14:00</span></div>
+
+  <label class="name"><input id="name" type="text" placeholder="你的名字" autocomplete="name" aria-label="名字"></label>
+
+  <section>
+    <h2>便當 <small>勁請享用 台南文賢店</small></h2>
+    <div class="list" id="bento"></div>
+    <div class="sub" id="bentoSub" hidden>
+      <div class="row"><span>加點</span><div class="seg" id="bentoAdd"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>飲料 <small>一沐日 台南開元店</small></h2>
+    <div class="chips" id="cats"></div>
+    <div class="list" id="drinks"></div>
+    <div class="sub" id="drinkSub" hidden>
+      <div class="row"><span>甜度</span><div class="seg" id="sugar"></div></div>
+      <div class="row"><span>冰塊</span><div class="seg" id="ice"></div></div>
+      <div class="row"><span>加料</span><div class="seg" id="tops"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>湯圓 <small>選填</small></h2>
+    <div class="list" id="tang"></div>
+  </section>
+</div>
+
+<div class="bar"><div class="in">
+  <div class="sum"><span>合計 <b id="total">0</b> 元</span><span id="diff"></span></div>
+  <div class="picked" id="picked">尚未點餐</div>
+  <a class="go" id="go" href="#" target="_blank" rel="noopener" aria-disabled="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+    <span id="goText">請填名字</span></a>
+</div></div>
+
+<script>
+{
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSddqcQiGvzFyHy6bFjjmOcQzcuhGkwyjt7kunnIvp6ewQkbbA/viewform?usp=pp_url';
+const E={name:'entry.1409427759',tang:'entry.670769984',lunch:'entry.976226607',drink:'entry.307579819'};
+const LIMIT=250;
+
+const BENTO=[
+ ['義式烤鮭魚餐盒',170,'只供應週一、二，12/24 沒有',1],['照燒雞腿排餐盒',135,'每日特餐・週四限量'],
+ ['舒肥雞胸餐盒',125,'雞'],['祖傳雞腿餐盒',125,'雞'],['夏日檸檬雞餐盒',130,'雞'],['醬燒春雞餐盒',135,'雞・限量'],
+ ['川味香麻雞餐盒',135,'雞・小辣'],['蔥油嫩雞胸餐盒',130,'雞'],['蔥燒雪花牛餐盒',145,'牛'],['泡菜雪花牛餐盒',145,'牛・微辣'],
+ ['泰式打拋豬餐盒',120,'豬・微辣・店長推薦'],['蒜醬里肌餐盒',120,'豬'],['泡菜里肌餐盒',130,'豬・微辣'],['花雕滷軟骨餐盒',130,'豬'],
+ ['薑汁燒肉餐盒',130,'豬・新發售'],['鮮烤鯖魚餐盒',125,'魚'],['照燒杏鮑菇餐盒',110,'素・可做全素']];
+const BADD=[['地瓜(4塊)',15],['全熟蛋',15],['紫米飯',20],['時令青菜',35]];
+
+// flag: S 固定糖度、F 甜度冰量固定、H 僅正常/半糖、I 冰量固定、N 無咖啡因、T 有熱飲（官網 hot 標記）
+const DRINK={
+ '原味茶':[['輕香烏龍綠',45,'T'],['糯米香茶',45,'T'],['島韻紅茶',40,'T'],['炭培烏龍',40,'T'],['油切蕎麥茶',40,'NT'],['手採高山青',40,'T']],
+ '風味茶':[['牡丹紅柚',70,'S'],['粉粿牡丹紅柚',85,'S'],['牡丹高山青',60,'H'],['牡丹蕎麥茶',60,'HNT'],['粉粿牡丹檸檬',70,'H'],['酸梅湯烏龍綠',65,'F'],['輕檸烏龍綠',65],['糯香檸檬茶',65,'T'],['粉粿桂花檸檬',70,'H'],['粉粿黑糖檸檬',70,'H'],['荔枝烏龍',60],['荔枝蘆薈',65,'F'],['檸檬紅茶',60,'T'],['檸檬高山青',60,'T'],['桂花蕎麥茶',60,'HNT'],['虎米Q桃',90],['虎蜜荔枝',90]],
+ '奶茶':[['烏龍綠奶茶',60,'T'],['糯香奶茶',60,'T'],['粉粿黑糖奶茶',70,'H'],['黃金蕎麥奶茶',55,'NT'],['逮丸奶茶',75,'T'],['極黑芝麻奶茶',70,'T'],['島韻紅奶茶',55,'T'],['烏龍奶茶',55,'T'],['高山青奶茶',55,'T'],['嫩仙草奶茶',65]],
+ '芝士奶蓋':[['奶蓋烏龍綠',75],['奶蓋糯香茶',75],['奶蓋島韻紅',70],['奶蓋烏龍茶',70],['奶蓋蕎麥茶',70,'N'],['奶蓋高山青',70]],
+ '鮮奶茶':[['烏龍綠鮮奶茶',80,'T'],['糯香鮮奶茶',80,'T'],['蕎麥鮮奶茶',75,'NT'],['烏龍鮮奶茶',75,'T'],['島韻紅鮮奶茶',75,'T'],['極黑芝麻鮮奶茶',85,'T'],['粉粿黑糖鮮奶茶',85,'H'],['高山青鮮奶茶',75,'T']],
+ '冬瓜茶':[['冬瓜紅茶',50],['冬瓜青茶',50],['冬瓜檸檬',55],['冬瓜仙草蜜',55,'I'],['冬瓜蕎麥茶',50,'N'],['冬瓜烏龍茶',50]]};
+const SUGAR=['正常甜','七分甜','五分甜','三分甜','一分糖','無糖'];
+const ICE=['正常冰','少冰','微冰','去冰','完全去冰','熱'];
+const TOPS=[['招牌粉粿',15],['草仔粿',15,1],['雙粉',15],['琥珀粉圓',10,1],['蘆薈',15],['嫩仙草',10]]; // 第三欄 1＝熱飲可加
+
+const TANG=[['不用',0],['綠豆湯圓(只有冷的)',45],['紅豆湯圓(冷)',50],['紅豆湯圓(熱)',50],['薏仁湯圓(冷)',45],['薏仁湯圓(熱)',45],['綜合湯圓(冷)',50],['綜合湯圓(熱)',50]];
+
+const KEY='tangyuan-order-v1';
+let S={name:'',bento:null,badd:[],cat:'原味茶',drink:null,sugar:null,ice:null,tops:[],tang:'不用'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const allDrinks=Object.values(DRINK).flat();
+const findDrink=n=>allDrinks.find(d=>d[0]===n);
+const optBtn=(v,label,tag,price,on,dis)=>`<button type="button" class="opt" data-v="${esc(v)}" aria-pressed="${on}"${dis?' disabled':''}><span class="n">${esc(label)}${tag?`<span class="t">${esc(tag)}</span>`:''}</span>${price!=null?`<span class="p">$${price}</span>`:''}</button>`;
+const segBtn=(v,label,on,dis)=>`<button type="button" data-v="${esc(v)}" aria-pressed="${on}"${dis?' disabled':''}>${esc(label)}</button>`;
+
+function rules(d){const f=d?.[2]||'';return{
+  sugar:f.includes('F')||f.includes('S')?null:f.includes('H')?['正常甜','五分甜']:SUGAR,
+  ice:f.includes('F')||f.includes('I')?null:f.includes('T')?ICE:ICE.filter(x=>x!=='熱')}}
+
+function render(){
+  if(BENTO.find(b=>b[0]===S.bento)?.[3]){S.bento=null;S.badd=[]}
+  $('name').value=S.name;
+  $('bento').innerHTML=BENTO.map(b=>optBtn(b[0],b[0],b[2],b[1],S.bento===b[0],b[3])).join('');
+  $('bentoSub').hidden=!S.bento;
+  $('bentoAdd').innerHTML=BADD.map(a=>segBtn(a[0],`${a[0]} +${a[1]}`,S.badd.includes(a[0]))).join('');
+  $('cats').innerHTML=Object.keys(DRINK).map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${S.cat===c}">${esc(c)}</button>`).join('');
+  $('drinks').innerHTML=DRINK[S.cat].map(d=>{const f=d[2]||'';const t=[f.includes('S')&&'固定糖度',f.includes('F')&&'甜度冰量固定',f.includes('H')&&'僅正常／半糖',f.includes('I')&&'冰量固定',f.includes('N')&&'無咖啡因',f.includes('T')&&'可做熱'].filter(Boolean).join('・');return optBtn(d[0],d[0],t,d[1],S.drink===d[0])}).join('');
+  const d=findDrink(S.drink),r=rules(d);
+  $('drinkSub').hidden=!d;
+  if(d){
+    if(r.sugar&&!r.sugar.includes(S.sugar))S.sugar=null;
+    if(r.ice&&!r.ice.includes(S.ice))S.ice=null;
+    $('sugar').innerHTML=r.sugar?r.sugar.map(x=>segBtn(x,x,S.sugar===x)).join(''):'<span class="fixed">店家固定</span>';
+    $('ice').innerHTML=r.ice?r.ice.map(x=>segBtn(x,x,S.ice===x)).join(''):'<span class="fixed">店家固定</span>';
+    const hot=S.ice==='熱';
+    if(hot)S.tops=S.tops.filter(n=>TOPS.find(t=>t[0]===n)?.[2]);
+    $('tops').innerHTML=TOPS.map(t=>segBtn(t[0],`${t[0]} +${t[1]}`,S.tops.includes(t[0]),hot&&!t[2])).join('');
+  }
+  $('tang').innerHTML=TANG.map(t=>optBtn(t[0],t[0],'',t[1]||null,S.tang===t[0])).join('');
+  summary();save();
+}
+
+function summary(){
+  const b=BENTO.find(x=>x[0]===S.bento),d=findDrink(S.drink),r=rules(d),t=TANG.find(x=>x[0]===S.tang)||TANG[0];
+  const bp=b?b[1]+S.badd.reduce((s,n)=>s+(BADD.find(a=>a[0]===n)?.[1]||0),0):0;
+  const dp=d?d[1]+S.tops.reduce((s,n)=>s+(TOPS.find(a=>a[0]===n)?.[1]||0),0):0;
+  const total=bp+dp+t[1];
+  $('total').textContent=total;
+  const over=total-LIMIT;
+  $('diff').innerHTML=total?(over>0?`<span class="over">補差價 ${over} 元</span>`:`<span class="ok">額度內，剩 ${-over} 元</span>`):'';
+  const lunch=b?[b[0],S.badd.length?'加 '+S.badd.join('、'):'',`$${bp}`].filter(Boolean).join('｜'):'';
+  const drink=d?[d[0],r.sugar?S.sugar:'固定糖度',r.ice?S.ice:'固定冰量',S.tops.length?'加 '+S.tops.join('、'):'',`$${dp}`].filter(Boolean).join('｜'):'';
+  $('picked').textContent=[lunch&&lunch.split('｜')[0],d&&d[0],t[1]?t[0]:''].filter(Boolean).join('、')||'尚未點餐';
+  const miss=!S.name.trim()?'請填名字':!b?'請選便當':!d?'請選飲料':(r.sugar&&!S.sugar)?'請選甜度':(r.ice&&!S.ice)?'請選冰塊':'';
+  const go=$('go');
+  $('goText').textContent=miss||'前往 Google 表單送出';
+  go.setAttribute('aria-disabled',miss?'true':'false');
+  if(!miss){
+    const p=new URLSearchParams();
+    p.set(E.name,S.name.trim());p.set(E.lunch,lunch);p.set(E.drink,drink+`（總計 $${total}${over>0?`，補 $${over}`:''}）`);
+    if(t[1])p.set(E.tang,t[0]);
+    go.href=FORM+'&'+p.toString();
+  }else go.href='#';
+}
+
+const toggle=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
+$('name').addEventListener('input',e=>{S.name=e.target.value;summary();save()});
+const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;fn(b.dataset.v);render()});
+on('bento',v=>{S.bento=S.bento===v?null:v;if(!S.bento)S.badd=[]});
+on('bentoAdd',v=>{S.badd=toggle(S.badd,v)});
+on('cats',v=>{S.cat=v});
+on('drinks',v=>{if(S.drink!==v){S.drink=v;S.tops=[]}else{S.drink=null}});
+on('sugar',v=>{S.sugar=v});
+on('ice',v=>{S.ice=v});
+on('tops',v=>{S.tops=toggle(S.tops,v)});
+on('tang',v=>{S.tang=v});
+$('go').addEventListener('click',e=>{if(e.currentTarget.getAttribute('aria-disabled')==='true')e.preventDefault()});
+render();
+}
+</script>
+</body>
+</html>

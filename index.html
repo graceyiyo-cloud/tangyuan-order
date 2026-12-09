@@ -59,6 +59,7 @@ details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14p
 .sub[hidden]{display:none}
 .row{display:grid;gap:6px}
 .row>span{font-size:13px;color:var(--mute)}
+.note{width:100%;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;min-height:38px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -109,6 +110,7 @@ details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14p
     <div class="list" id="bento"></div>
     <div class="sub" id="bentoSub" hidden>
       <div class="row"><span>加點</span><div class="seg" id="bentoAdd"></div></div>
+      <label class="row"><span>備註</span><input class="note" id="bentoNote" type="text" maxlength="60" placeholder="例如：不要飯、飯換地瓜"></label>
     </div>
   </section>
 
@@ -144,7 +146,7 @@ details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14p
     <p id="doneTxt"></p>
     <div class="acts">
       <button class="again" id="again" type="button">再點一筆</button>
-      <a class="rec" href="https://docs.google.com/spreadsheets/d/1GiqDx7LVNViLy3rMJJhqeotVpMMEELVEr-TdF-C0NIU/edit?usp=sharing" target="_blank" rel="noopener">查看點餐紀錄</a>
+      <a class="rec" href="https://docs.google.com/spreadsheets/d/1Bv6yAEjiAyHlnRP05cjixBDuv57YssFwUICgcXQvgZA/edit" target="_blank" rel="noopener">查看點餐紀錄</a>
       <button class="x" id="closeDone" type="button">關閉</button>
     </div>
   </div>
@@ -180,7 +182,7 @@ const TOPS=[['招牌粉粿',15],['草仔粿',15,1],['雙粉',15],['琥珀粉圓'
 const TANG=[['不用',0],['綠豆湯圓(只有冷的)',45],['紅豆湯圓(冷)',50],['紅豆湯圓(熱)',50],['薏仁湯圓(冷)',45],['薏仁湯圓(熱)',45],['綜合湯圓(冷)',50],['綜合湯圓(熱)',50]];
 
 const KEY='tangyuan-order-v1';
-let S={name:'',bento:null,badd:[],cat:'原味茶',drink:null,sugar:null,ice:null,tops:[],tang:'不用'};
+let S={name:'',bento:null,badd:[],note:'',cat:'原味茶',drink:null,sugar:null,ice:null,tops:[],tang:'不用'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -198,6 +200,8 @@ function rules(d){const f=d?.[2]||'';return{
 function render(){
   if(BENTO.find(b=>b[0]===S.bento)?.[3]){S.bento=null;S.badd=[]}
   $('name').value=S.name;
+  if(typeof S.note!=='string')S.note='';
+  $('bentoNote').value=S.note;
   $('bento').innerHTML=BENTO.map(b=>optBtn(b[0],b[0],b[2],b[1],S.bento===b[0],b[3])).join('');
   $('bentoSub').hidden=!S.bento;
   $('bentoAdd').innerHTML=BADD.map(a=>segBtn(a[0],`${a[0]} +${a[1]}`,S.badd.includes(a[0]))).join('');
@@ -226,7 +230,7 @@ function summary(){
   $('total').textContent=total;
   const over=total-LIMIT;
   $('diff').innerHTML=total?(over>0?`<span class="over">補差價 ${over} 元</span>`:`<span class="ok">額度內，剩 ${-over} 元</span>`):'';
-  const lunch=b?[b[0],S.badd.length?'加 '+S.badd.join('、'):'',`$${bp}`].filter(Boolean).join('｜'):'';
+  const lunch=b?[b[0],S.badd.length?'加 '+S.badd.join('、'):'',S.note.trim()?'備註：'+S.note.trim():'',`$${bp}`].filter(Boolean).join('｜'):'';
   const drink=d?[d[0],r.sugar?S.sugar:'固定糖度',r.ice?S.ice:'固定冰量',S.tops.length?'加 '+S.tops.join('、'):'',`$${dp}`].filter(Boolean).join('｜'):'';
   $('picked').textContent=[lunch&&lunch.split('｜')[0],d&&d[0],t[1]?t[0]:''].filter(Boolean).join('、')||'尚未點餐';
   const miss=!S.name.trim()?'請填名字':!b?'請選便當':!d?'請選飲料':(r.sugar&&!S.sugar)?'請選甜度':(r.ice&&!S.ice)?'請選冰塊':'';
@@ -258,7 +262,7 @@ $('go').addEventListener('click',async()=>{
   sending=false;summary();
 });
 $('again').addEventListener('click',()=>{
-  S={...S,name:'',bento:null,badd:[],drink:null,sugar:null,ice:null,tops:[],tang:'不用'};
+  S={...S,name:'',bento:null,badd:[],note:'',drink:null,sugar:null,ice:null,tops:[],tang:'不用'};
   closeDone();render();scrollTo({top:0});$('name').focus();
 });
 $('closeDone').addEventListener('click',()=>closeDone());
@@ -267,6 +271,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeDone()});
 
 const toggle=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
 $('name').addEventListener('input',e=>{S.name=e.target.value;summary();save()});
+$('bentoNote').addEventListener('input',e=>{S.note=e.target.value;summary();save()});
 const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;fn(b.dataset.v);render()});
 on('bento',v=>{S.bento=S.bento===v?null:v;if(!S.bento)S.badd=[]});
 on('bentoAdd',v=>{S.badd=toggle(S.badd,v)});

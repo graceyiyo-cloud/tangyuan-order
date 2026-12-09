@@ -128,6 +128,7 @@ details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14p
 
   <section class="s-drink">
     <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10l-1.2 12.1a1 1 0 0 1-1 .9H9.2a1 1 0 0 1-1-.9z"/><path d="M6 8h12"/><path d="m12 8 2-6"/></svg></span>飲料 <small>一沐日 台南開元店</small></h2>
+    <div class="list" id="noDrink"></div>
     <div class="cups" id="cups"></div>
     <div class="chips" id="cats"></div>
     <div class="list" id="drinks"></div>
@@ -196,7 +197,7 @@ const TOPS=[['招牌粉粿',15],['草仔粿',15,1],['雙粉',15],['琥珀粉圓'
 const TANG=[['不用',0],['綠豆湯圓(只有冷的)',45],['紅豆湯圓(冷)',50],['紅豆湯圓(熱)',50],['薏仁湯圓(冷)',45],['薏仁湯圓(熱)',45],['綜合湯圓(冷)',50],['綜合湯圓(熱)',50]];
 
 const KEY='tangyuan-order-v1';
-let S={name:'',bento:null,badd:[],note:'',cat:'原味茶',drink:null,sugar:null,ice:null,tops:[],cups:[],tang:'不用'};
+let S={name:'',bento:null,badd:[],note:'',cat:'原味茶',drink:null,sugar:null,ice:null,tops:[],cups:[],noDrink:false,tang:'不用'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -224,8 +225,9 @@ function render(){
   S.cups=S.cups.filter(c=>c&&findDrink(c.n)&&Array.isArray(c.tops));
   $('cups').innerHTML=S.cups.map((c,i)=>`<div class="cup"><span class="ct">${esc(cupText(c))}</span><b>${cupPrice(c)}</b><button type="button" data-i="${i}" aria-label="刪除這杯">${X}</button></div>`).join('');
   $('bentoNote').value=S.note;
-  $('bento').innerHTML=BENTO.map(b=>optBtn(b[0],b[0],b[2],b[1],S.bento===b[0],b[3])).join('');
-  $('bentoSub').hidden=!S.bento;
+  $('bento').innerHTML=optBtn('不用','不用','',null,S.bento==='不用')+BENTO.map(b=>optBtn(b[0],b[0],b[2],b[1],S.bento===b[0],b[3])).join('');
+  $('bentoSub').hidden=!S.bento||S.bento==='不用';
+  $('noDrink').innerHTML=optBtn('不用','不用','',null,!!S.noDrink);
   $('bentoAdd').innerHTML=BADD.map(a=>segBtn(a[0],`${a[0]} +${a[1]}`,S.badd.includes(a[0]))).join('');
   $('cats').innerHTML=Object.keys(DRINK).map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${S.cat===c}">${esc(c)}</button>`).join('');
   $('drinks').innerHTML=DRINK[S.cat].map(d=>{const f=d[2]||'';const t=[f.includes('S')&&'固定糖度',f.includes('F')&&'甜度冰量固定',f.includes('H')&&'僅正常／半糖',f.includes('I')&&'冰量固定',f.includes('N')&&'無咖啡因',f.includes('T')&&'可做熱'].filter(Boolean).join('・');return optBtn(d[0],d[0],t,d[1],S.drink===d[0])}).join('');
@@ -253,10 +255,10 @@ function summary(){
   $('total').textContent=total;
   const over=total-LIMIT;
   $('diff').innerHTML=total?(over>0?`<span class="over">補差價 ${over} 元</span>`:`<span class="ok">額度內，剩 ${-over} 元</span>`):'';
-  const lunch=b?[b[0],S.badd.length?'加 '+S.badd.join('、'):'',S.note.trim()?'備註：'+S.note.trim():''].filter(Boolean).join('｜'):'';
-  const drink=cups.map(cupText).join('；');
-  $('picked').textContent=[lunch&&lunch.split('｜')[0],...cups.map(c=>c.n),t[1]?t[0]:''].filter(Boolean).join('、')||'尚未點餐';
-  const miss=!S.name.trim()?'請填名字':!b?'請選便當':(d&&r.sugar&&!S.sugar)?'請選甜度':(d&&r.ice&&!S.ice)?'請選冰塊':!cups.length?'請選飲料':'';
+  const lunch=S.bento==='不用'?'不用':b?[b[0],S.badd.length?'加 '+S.badd.join('、'):'',S.note.trim()?'備註：'+S.note.trim():''].filter(Boolean).join('｜'):'';
+  const drink=S.noDrink?'不用':cups.map(cupText).join('；');
+  $('picked').textContent=[b&&b[0],...cups.map(c=>c.n),t[1]?t[0]:''].filter(Boolean).join('、')||'尚未點餐';
+  const miss=!S.name.trim()?'請填名字':!S.bento?'請選便當':(d&&r.sugar&&!S.sugar)?'請選甜度':(d&&r.ice&&!S.ice)?'請選冰塊':(!cups.length&&!S.noDrink)?'請選飲料':'';
   const go=$('go');
   $('goText').textContent=sending?'送出中…':miss||'送出點餐';
   go.disabled=!!miss||sending;
@@ -269,7 +271,7 @@ function summary(){
   }else payload=null;
 }
 
-function resetOrder(){S={...S,name:'',bento:null,badd:[],note:'',drink:null,sugar:null,ice:null,tops:[],cups:[],tang:'不用'};$('bentoNote').value='';render()}
+function resetOrder(){S={...S,name:'',bento:null,badd:[],note:'',drink:null,sugar:null,ice:null,tops:[],cups:[],noDrink:false,tang:'不用'};$('bentoNote').value='';render()}
 function openDone(txt){$('doneTxt').textContent=txt;$('done').hidden=false;try{history.pushState({done:1},'')}catch(e){}$('again').focus()}
 function closeDone(viaBack){if($('done').hidden)return;$('done').hidden=true;resetOrder();scrollTo({top:0});if(!viaBack&&history.state&&history.state.done)history.back()}
 addEventListener('popstate',()=>closeDone(true));
@@ -298,10 +300,11 @@ const toggle=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
 $('name').addEventListener('input',e=>{S.name=e.target.value;summary();save()});
 $('bentoNote').addEventListener('input',e=>{S.note=e.target.value;summary();save()});
 const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;fn(b.dataset.v);render()});
-on('bento',v=>{S.bento=S.bento===v?null:v;if(!S.bento)S.badd=[]});
+on('bento',v=>{S.bento=S.bento===v?null:v;if(!S.bento||S.bento==='不用'){S.badd=[];S.note=''}});
+on('noDrink',()=>{S.noDrink=!S.noDrink;if(S.noDrink){S.cups=[];S.drink=null;S.sugar=null;S.ice=null;S.tops=[]}});
 on('bentoAdd',v=>{S.badd=toggle(S.badd,v)});
 on('cats',v=>{S.cat=v});
-on('drinks',v=>{S.drink=S.drink===v?null:v;S.sugar=null;S.ice=null;S.tops=[]});
+on('drinks',v=>{S.noDrink=false;S.drink=S.drink===v?null:v;S.sugar=null;S.ice=null;S.tops=[]});
 on('sugar',v=>{S.sugar=v});
 on('ice',v=>{S.ice=v});
 on('tops',v=>{S.tops=toggle(S.tops,v)});

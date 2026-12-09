@@ -20,7 +20,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-.wrap{max-width:720px;margin:0 auto;padding:24px 16px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 24px}
+.banner{display:block;width:100%;height:auto;border-radius:18px;margin:0 0 14px}
 h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:8px 0 6px;font-weight:700}
 .notice{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}
 .notice div{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:light-dark(#f1e6d8,#2e2820);font-size:14px;font-weight:500;line-height:1.4}
@@ -92,6 +93,7 @@ details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14p
 </head>
 <body>
 <div class="wrap">
+  <img class="banner" src="banner.webp" alt="冬至 團聚吃湯圓，溫暖常伴" width="2000" height="507">
   <h1>冬至吃湯圓</h1>
   <div class="notice">
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>12/24（四）中午</div>
@@ -156,7 +158,7 @@ details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14p
 {
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSddqcQiGvzFyHy6bFjjmOcQzcuhGkwyjt7kunnIvp6ewQkbbA/formResponse';
 let payload=null,sending=false;
-const E={name:'entry.1409427759',tang:'entry.670769984',lunch:'entry.976226607',drink:'entry.307579819'};
+const E={name:'entry.1409427759',tang:'entry.670769984',lunch:'entry.976226607',drink:'entry.307579819',lunchAmt:'entry.1669894538',drinkAmt:'entry.457786045',tangAmt:'entry.705015992',total:'entry.863706518',pay:'entry.1206411156'};
 const LIMIT=250;
 
 const BENTO=[
@@ -230,8 +232,8 @@ function summary(){
   $('total').textContent=total;
   const over=total-LIMIT;
   $('diff').innerHTML=total?(over>0?`<span class="over">補差價 ${over} 元</span>`:`<span class="ok">額度內，剩 ${-over} 元</span>`):'';
-  const lunch=b?[b[0],S.badd.length?'加 '+S.badd.join('、'):'',S.note.trim()?'備註：'+S.note.trim():'',`$${bp}`].filter(Boolean).join('｜'):'';
-  const drink=d?[d[0],r.sugar?S.sugar:'固定糖度',r.ice?S.ice:'固定冰量',S.tops.length?'加 '+S.tops.join('、'):'',`$${dp}`].filter(Boolean).join('｜'):'';
+  const lunch=b?[b[0],S.badd.length?'加 '+S.badd.join('、'):'',S.note.trim()?'備註：'+S.note.trim():''].filter(Boolean).join('｜'):'';
+  const drink=d?[d[0],r.sugar?S.sugar:'固定糖度',r.ice?S.ice:'固定冰量',S.tops.length?'加 '+S.tops.join('、'):''].filter(Boolean).join('｜'):'';
   $('picked').textContent=[lunch&&lunch.split('｜')[0],d&&d[0],t[1]?t[0]:''].filter(Boolean).join('、')||'尚未點餐';
   const miss=!S.name.trim()?'請填名字':!b?'請選便當':!d?'請選飲料':(r.sugar&&!S.sugar)?'請選甜度':(r.ice&&!S.ice)?'請選冰塊':'';
   const go=$('go');
@@ -239,7 +241,8 @@ function summary(){
   go.disabled=!!miss||sending;
   if(!miss){
     const p=new URLSearchParams();
-    p.set(E.name,S.name.trim());p.set(E.lunch,lunch);p.set(E.drink,drink+`（總計 $${total}${over>0?`，補 $${over}`:''}）`);
+    p.set(E.name,S.name.trim());p.set(E.lunch,lunch);p.set(E.drink,drink);
+    p.set(E.lunchAmt,bp);p.set(E.drinkAmt,dp);p.set(E.tangAmt,t[1]);p.set(E.total,total);p.set(E.pay,Math.max(0,over));
     if(t[1])p.set(E.tang,t[0]);
     payload={body:p.toString(),text:`${S.name.trim()}：${$('picked').textContent}，合計 ${total} 元${over>0?`，補差價 ${over} 元`:''}`};
   }else payload=null;

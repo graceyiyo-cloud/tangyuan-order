@@ -66,6 +66,16 @@ details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14p
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .sub{background:var(--card)}
 .seg button:disabled{opacity:.4;cursor:default}
+.cups{display:grid;gap:6px;margin:4px 0 10px}
+.cups:empty{display:none}
+.cup{display:flex;align-items:center;gap:8px;background:var(--accBg);border:1px solid var(--acc);border-radius:12px;padding:6px 6px 6px 14px;font-size:14px}
+.cup .ct{flex:1;line-height:1.35}
+.cup b{white-space:nowrap;color:var(--acc)}
+.cup button{flex:none;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:10px;background:none;color:var(--mute);cursor:pointer}
+.cup button svg{width:18px;height:18px}
+.addcup{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1.5px dashed var(--acc);border-radius:12px;background:none;color:var(--acc);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.addcup:disabled{opacity:.4;cursor:default}
+.addcup svg{width:18px;height:18px}
 .fixed{font-size:14px;color:var(--mute)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(80,60,40,.06)}
 .bar .in{max-width:720px;margin:0 auto;display:grid;gap:8px}
@@ -118,12 +128,14 @@ details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14p
 
   <section class="s-drink">
     <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10l-1.2 12.1a1 1 0 0 1-1 .9H9.2a1 1 0 0 1-1-.9z"/><path d="M6 8h12"/><path d="m12 8 2-6"/></svg></span>飲料 <small>一沐日 台南開元店</small></h2>
+    <div class="cups" id="cups"></div>
     <div class="chips" id="cats"></div>
     <div class="list" id="drinks"></div>
     <div class="sub" id="drinkSub" hidden>
       <div class="row"><span>甜度</span><div class="seg" id="sugar"></div></div>
       <div class="row"><span>冰塊</span><div class="seg" id="ice"></div></div>
       <div class="row"><span>加料</span><div class="seg" id="tops"></div></div>
+      <button class="addcup" id="addCup" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>再加一杯</button>
     </div>
   </section>
 
@@ -184,7 +196,7 @@ const TOPS=[['招牌粉粿',15],['草仔粿',15,1],['雙粉',15],['琥珀粉圓'
 const TANG=[['不用',0],['綠豆湯圓(只有冷的)',45],['紅豆湯圓(冷)',50],['紅豆湯圓(熱)',50],['薏仁湯圓(冷)',45],['薏仁湯圓(熱)',45],['綜合湯圓(冷)',50],['綜合湯圓(熱)',50]];
 
 const KEY='tangyuan-order-v1';
-let S={name:'',bento:null,badd:[],note:'',cat:'原味茶',drink:null,sugar:null,ice:null,tops:[],tang:'不用'};
+let S={name:'',bento:null,badd:[],note:'',cat:'原味茶',drink:null,sugar:null,ice:null,tops:[],cups:[],tang:'不用'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -192,6 +204,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const allDrinks=Object.values(DRINK).flat();
 const findDrink=n=>allDrinks.find(d=>d[0]===n);
+const cupDone=c=>{const d=findDrink(c.n),r=rules(d);return !!d&&(!r.sugar||!!c.sugar)&&(!r.ice||!!c.ice)};
+const cupText=c=>{const r=rules(findDrink(c.n));return [c.n,r.sugar?c.sugar:'固定糖度',r.ice?c.ice:'固定冰量',c.tops.length?'加 '+c.tops.join('、'):''].filter(Boolean).join('｜')};
+const cupPrice=c=>(findDrink(c.n)?.[1]||0)+c.tops.reduce((s,n)=>s+(TOPS.find(a=>a[0]===n)?.[1]||0),0);
+const curCup=()=>S.drink?{n:S.drink,sugar:S.sugar,ice:S.ice,tops:S.tops}:null;
+const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 const optBtn=(v,label,tag,price,on,dis)=>`<button type="button" class="opt" data-v="${esc(v)}" aria-pressed="${on}"${dis?' disabled':''}><span class="n">${esc(label)}${tag?`<span class="t">${esc(tag)}</span>`:''}</span>${price!=null?`<span class="p">$${price}</span>`:''}</button>`;
 const segBtn=(v,label,on,dis)=>`<button type="button" data-v="${esc(v)}" aria-pressed="${on}"${dis?' disabled':''}>${esc(label)}</button>`;
 
@@ -203,6 +220,9 @@ function render(){
   if(BENTO.find(b=>b[0]===S.bento)?.[3]){S.bento=null;S.badd=[]}
   $('name').value=S.name;
   if(typeof S.note!=='string')S.note='';
+  if(!Array.isArray(S.cups))S.cups=[];
+  S.cups=S.cups.filter(c=>c&&findDrink(c.n)&&Array.isArray(c.tops));
+  $('cups').innerHTML=S.cups.map((c,i)=>`<div class="cup"><span class="ct">${esc(cupText(c))}</span><b>${cupPrice(c)}</b><button type="button" data-i="${i}" aria-label="刪除這杯">${X}</button></div>`).join('');
   $('bentoNote').value=S.note;
   $('bento').innerHTML=BENTO.map(b=>optBtn(b[0],b[0],b[2],b[1],S.bento===b[0],b[3])).join('');
   $('bentoSub').hidden=!S.bento;
@@ -219,23 +239,24 @@ function render(){
     const hot=S.ice==='熱';
     if(hot)S.tops=S.tops.filter(n=>TOPS.find(t=>t[0]===n)?.[2]);
     $('tops').innerHTML=TOPS.map(t=>segBtn(t[0],`${t[0]} +${t[1]}`,S.tops.includes(t[0]),hot&&!t[2])).join('');
+    $('addCup').disabled=!cupDone(curCup());
   }
   $('tang').innerHTML=TANG.map(t=>optBtn(t[0],t[0],'',t[1]||null,S.tang===t[0])).join('');
   summary();save();
 }
 
 function summary(){
-  const b=BENTO.find(x=>x[0]===S.bento),d=findDrink(S.drink),r=rules(d),t=TANG.find(x=>x[0]===S.tang)||TANG[0];
+  const b=BENTO.find(x=>x[0]===S.bento),d=findDrink(S.drink),r=rules(d),cur=curCup(),cups=[...S.cups,...(cur&&cupDone(cur)?[cur]:[])],t=TANG.find(x=>x[0]===S.tang)||TANG[0];
   const bp=b?b[1]+S.badd.reduce((s,n)=>s+(BADD.find(a=>a[0]===n)?.[1]||0),0):0;
-  const dp=d?d[1]+S.tops.reduce((s,n)=>s+(TOPS.find(a=>a[0]===n)?.[1]||0),0):0;
+  const dp=cups.reduce((s,c)=>s+cupPrice(c),0);
   const total=bp+dp+t[1];
   $('total').textContent=total;
   const over=total-LIMIT;
   $('diff').innerHTML=total?(over>0?`<span class="over">補差價 ${over} 元</span>`:`<span class="ok">額度內，剩 ${-over} 元</span>`):'';
   const lunch=b?[b[0],S.badd.length?'加 '+S.badd.join('、'):'',S.note.trim()?'備註：'+S.note.trim():''].filter(Boolean).join('｜'):'';
-  const drink=d?[d[0],r.sugar?S.sugar:'固定糖度',r.ice?S.ice:'固定冰量',S.tops.length?'加 '+S.tops.join('、'):''].filter(Boolean).join('｜'):'';
-  $('picked').textContent=[lunch&&lunch.split('｜')[0],d&&d[0],t[1]?t[0]:''].filter(Boolean).join('、')||'尚未點餐';
-  const miss=!S.name.trim()?'請填名字':!b?'請選便當':!d?'請選飲料':(r.sugar&&!S.sugar)?'請選甜度':(r.ice&&!S.ice)?'請選冰塊':'';
+  const drink=cups.map(cupText).join('；');
+  $('picked').textContent=[lunch&&lunch.split('｜')[0],...cups.map(c=>c.n),t[1]?t[0]:''].filter(Boolean).join('、')||'尚未點餐';
+  const miss=!S.name.trim()?'請填名字':!b?'請選便當':(d&&r.sugar&&!S.sugar)?'請選甜度':(d&&r.ice&&!S.ice)?'請選冰塊':!cups.length?'請選飲料':'';
   const go=$('go');
   $('goText').textContent=sending?'送出中…':miss||'送出點餐';
   go.disabled=!!miss||sending;
@@ -248,8 +269,9 @@ function summary(){
   }else payload=null;
 }
 
+function resetOrder(){S={...S,name:'',bento:null,badd:[],note:'',drink:null,sugar:null,ice:null,tops:[],cups:[],tang:'不用'};$('bentoNote').value='';render()}
 function openDone(txt){$('doneTxt').textContent=txt;$('done').hidden=false;try{history.pushState({done:1},'')}catch(e){}$('again').focus()}
-function closeDone(viaBack){if($('done').hidden)return;$('done').hidden=true;if(!viaBack&&history.state&&history.state.done)history.back()}
+function closeDone(viaBack){if($('done').hidden)return;$('done').hidden=true;resetOrder();scrollTo({top:0});if(!viaBack&&history.state&&history.state.done)history.back()}
 addEventListener('popstate',()=>closeDone(true));
 $('go').addEventListener('click',async()=>{
   if(!payload||sending)return;
@@ -257,6 +279,7 @@ $('go').addEventListener('click',async()=>{
   const p=payload;
   try{
     await fetch(FORM,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:p.body});
+    resetOrder();
     openDone(p.text);
   }catch(e){
     $('goText').textContent='送出失敗，請檢查網路後再試';
@@ -265,8 +288,7 @@ $('go').addEventListener('click',async()=>{
   sending=false;summary();
 });
 $('again').addEventListener('click',()=>{
-  S={...S,name:'',bento:null,badd:[],note:'',drink:null,sugar:null,ice:null,tops:[],tang:'不用'};
-  closeDone();render();scrollTo({top:0});$('name').focus();
+  closeDone();$('name').focus();
 });
 $('closeDone').addEventListener('click',()=>closeDone());
 $('done').addEventListener('click',e=>{if(e.target.id==='done')closeDone()});
@@ -279,11 +301,13 @@ const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('b
 on('bento',v=>{S.bento=S.bento===v?null:v;if(!S.bento)S.badd=[]});
 on('bentoAdd',v=>{S.badd=toggle(S.badd,v)});
 on('cats',v=>{S.cat=v});
-on('drinks',v=>{if(S.drink!==v){S.drink=v;S.tops=[]}else{S.drink=null}});
+on('drinks',v=>{S.drink=S.drink===v?null:v;S.sugar=null;S.ice=null;S.tops=[]});
 on('sugar',v=>{S.sugar=v});
 on('ice',v=>{S.ice=v});
 on('tops',v=>{S.tops=toggle(S.tops,v)});
 on('tang',v=>{S.tang=v});
+$('addCup').addEventListener('click',()=>{const c=curCup();if(!cupDone(c))return;S.cups=[...S.cups,{...c,tops:[...c.tops]}];S.drink=null;S.sugar=null;S.ice=null;S.tops=[];render();$('cups').lastElementChild?.scrollIntoView({block:'nearest'})});
+$('cups').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.cups=S.cups.filter((_,i)=>i!==+b.dataset.i);render()});
 render();
 }
 </script>

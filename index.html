@@ -22,20 +22,35 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px;margin:0 auto;padding:24px 16px}
 h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:8px 0 6px;font-weight:700}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;color:var(--mute);font-size:14px}
-.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card)}
+.notice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:12px 0 20px}
+.notice div{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--milk);font-size:17px;font-weight:700;line-height:1.3}
+.notice svg{flex:none;width:22px;height:22px;color:var(--milk)}
+.notice .due{border-color:var(--rose);background:light-dark(#fbeeec,#352826);color:light-dark(#a8605a,#f0b3ad)}
+.notice .due svg{color:var(--rose)}
 .name{display:block;margin:0 0 28px}
 .name input{width:100%;font:inherit;font-size:17px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
 input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
-section{margin:0 0 32px}
-h2{font-size:20px;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+section{--acc:var(--sage);--accBg:var(--sageBg);margin:0 0 20px;padding:18px 14px;border-radius:22px;background:var(--secBg)}
+.s-bento{--secBg:light-dark(#edf3ea,#222a21);--acc:light-dark(#6f8c6f,#9db69c);--accBg:light-dark(#dfeadb,#2e3a2c)}
+.s-drink{--secBg:light-dark(#f6ece1,#2b241d);--acc:light-dark(#a37b57,#d0ae8e);--accBg:light-dark(#efdfcd,#3a3026)}
+.s-tang{--secBg:light-dark(#f8e9e7,#2e2221);--acc:light-dark(#b9716b,#e0a39d);--accBg:light-dark(#f2d8d4,#3d2c2a)}
+h2{font-size:21px;margin:0 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff}
+h2 .ic svg{width:18px;height:18px}
 h2 small{font-size:13px;color:var(--mute);font-weight:400}
+details.menu{margin:0 0 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+details.menu summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;cursor:pointer;font-size:15px;font-weight:500;color:var(--acc);list-style:none}
+details.menu summary::-webkit-details-marker{display:none}
+details.menu summary svg{width:18px;height:18px;transition:transform .2s}
+details.menu[open] summary svg{transform:rotate(180deg)}
+details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14px}
+@media (prefers-reduced-motion:reduce){details.menu summary svg{transition:none}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:none}
 .chips button{flex:none;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:8px;font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:52px;cursor:pointer}
-.opt[aria-pressed=true]{border-color:var(--sage);background:var(--sageBg);box-shadow:inset 0 0 0 1px var(--sage)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--accBg);box-shadow:inset 0 0 0 1px var(--acc)}
 .opt .n{font-weight:500;line-height:1.3}
 .opt .t{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .opt:disabled{opacity:.45;cursor:default}
@@ -46,7 +61,8 @@ h2 small{font-size:13px;color:var(--mute);font-weight:400}
 .row>span{font-size:13px;color:var(--mute)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;min-height:38px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--sage);color:#fff;border-color:var(--sage)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sub{background:var(--card)}
 .seg button:disabled{opacity:.4;cursor:default}
 .fixed{font-size:14px;color:var(--mute)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(80,60,40,.06)}
@@ -64,20 +80,28 @@ h2 small{font-size:13px;color:var(--mute);font-weight:400}
 <body>
 <div class="wrap">
   <h1>冬至吃湯圓</h1>
-  <div class="meta"><span class="pill">12/24（四）中午</span><span class="pill">額度 250 元，超額補差價</span><span class="pill">截止 12/18（五）14:00</span></div>
+  <div class="notice">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>12/24（四）中午</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>額度 250 元，超額補差價</div>
+    <div class="due"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>截止 12/18（五）14:00</div>
+  </div>
 
   <label class="name"><input id="name" type="text" placeholder="你的名字" autocomplete="name" aria-label="名字"></label>
 
-  <section>
-    <h2>便當 <small>勁請享用 台南文賢店</small></h2>
+  <section class="s-bento">
+    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M4 11v6a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-6"/><path d="M7 11V8a5 5 0 0 1 10 0v3"/></svg></span>便當 <small>勁請享用 台南文賢店</small></h2>
+    <details class="menu">
+      <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>看菜單</summary>
+      <img src="bento-menu.jpg" alt="勁請享用便當菜單" loading="lazy">
+    </details>
     <div class="list" id="bento"></div>
     <div class="sub" id="bentoSub" hidden>
       <div class="row"><span>加點</span><div class="seg" id="bentoAdd"></div></div>
     </div>
   </section>
 
-  <section>
-    <h2>飲料 <small>一沐日 台南開元店</small></h2>
+  <section class="s-drink">
+    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10l-1.2 12.1a1 1 0 0 1-1 .9H9.2a1 1 0 0 1-1-.9z"/><path d="M6 8h12"/><path d="m12 8 2-6"/></svg></span>飲料 <small>一沐日 台南開元店</small></h2>
     <div class="chips" id="cats"></div>
     <div class="list" id="drinks"></div>
     <div class="sub" id="drinkSub" hidden>
@@ -87,8 +111,8 @@ h2 small{font-size:13px;color:var(--mute);font-weight:400}
     </div>
   </section>
 
-  <section>
-    <h2>湯圓 <small>選填</small></h2>
+  <section class="s-tang">
+    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18a9 9 0 0 1-18 0z"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="8" r="2"/></svg></span>湯圓 <small>選填</small></h2>
     <div class="list" id="tang"></div>
   </section>
 </div>

@@ -22,10 +22,10 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px;margin:0 auto;padding:24px 16px}
 h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:8px 0 6px;font-weight:700}
-.notice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:12px 0 20px}
-.notice div{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--milk);font-size:17px;font-weight:700;line-height:1.3}
-.notice svg{flex:none;width:22px;height:22px;color:var(--milk)}
-.notice .due{border-color:var(--rose);background:light-dark(#fbeeec,#352826);color:light-dark(#a8605a,#f0b3ad)}
+.notice{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}
+.notice div{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:light-dark(#f1e6d8,#2e2820);font-size:14px;font-weight:500;line-height:1.4}
+.notice svg{flex:none;width:15px;height:15px;color:var(--milk)}
+.notice .due{background:light-dark(#f8e4e1,#3a2a28);color:light-dark(#a8605a,#f0b3ad)}
 .notice .due svg{color:var(--rose)}
 .name{display:block;margin:0 0 28px}
 .name input{width:100%;font:inherit;font-size:17px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
@@ -71,8 +71,20 @@ details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14p
 .sum b{font-size:24px;color:var(--ink)}
 .sum .over{color:var(--rose);font-weight:700}
 .sum .ok{color:var(--sage);font-weight:500}
-.go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;background:var(--sage);color:#fff;text-decoration:none;font-weight:700;font-size:16px}
-.go[aria-disabled=true]{background:var(--line);color:var(--mute);pointer-events:none}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--sage);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.go:disabled{background:var(--line);color:var(--mute);cursor:default}
+.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgba(40,32,24,.35)}
+.modal[hidden]{display:none}
+.modal .box{width:min(100%,340px);background:var(--card);border-radius:22px;padding:24px 20px 18px;text-align:center;box-shadow:0 12px 40px rgba(60,40,20,.18)}
+.modal .ok{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:var(--sageBg);color:var(--sage)}
+.modal .ok svg{width:26px;height:26px}
+.modal h3{margin:0 0 4px;font-size:20px}
+.modal p{margin:0 0 18px;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.modal .acts{display:grid;gap:8px}
+.modal .acts>*{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
+.modal .again{border:0;background:var(--sage);color:#fff}
+.modal .rec{border:1px solid var(--line);background:transparent;color:var(--ink)}
+.modal .x{margin-top:2px;border:0;background:none;color:var(--mute);font-weight:400;min-height:40px}
 .go svg{width:18px;height:18px}
 .picked{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
@@ -120,14 +132,28 @@ details.menu img{display:block;width:100%;height:auto;border-radius:0 0 14px 14p
 <div class="bar"><div class="in">
   <div class="sum"><span>合計 <b id="total">0</b> 元</span><span id="diff"></span></div>
   <div class="picked" id="picked">尚未點餐</div>
-  <a class="go" id="go" href="#" target="_blank" rel="noopener" aria-disabled="true">
+  <button class="go" id="go" type="button" disabled>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
-    <span id="goText">請填名字</span></a>
+    <span id="goText">請填名字</span></button>
 </div></div>
+
+<div class="modal" id="done" hidden role="dialog" aria-modal="true" aria-labelledby="doneT">
+  <div class="box">
+    <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h3 id="doneT">已送出</h3>
+    <p id="doneTxt"></p>
+    <div class="acts">
+      <button class="again" id="again" type="button">再點一筆</button>
+      <a class="rec" href="https://docs.google.com/spreadsheets/d/1GiqDx7LVNViLy3rMJJhqeotVpMMEELVEr-TdF-C0NIU/edit?usp=sharing" target="_blank" rel="noopener">查看點餐紀錄</a>
+      <button class="x" id="closeDone" type="button">關閉</button>
+    </div>
+  </div>
+</div>
 
 <script>
 {
-const FORM='https://docs.google.com/forms/d/e/1FAIpQLSddqcQiGvzFyHy6bFjjmOcQzcuhGkwyjt7kunnIvp6ewQkbbA/viewform?usp=pp_url';
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSddqcQiGvzFyHy6bFjjmOcQzcuhGkwyjt7kunnIvp6ewQkbbA/formResponse';
+let payload=null,sending=false;
 const E={name:'entry.1409427759',tang:'entry.670769984',lunch:'entry.976226607',drink:'entry.307579819'};
 const LIMIT=250;
 
@@ -205,15 +231,39 @@ function summary(){
   $('picked').textContent=[lunch&&lunch.split('｜')[0],d&&d[0],t[1]?t[0]:''].filter(Boolean).join('、')||'尚未點餐';
   const miss=!S.name.trim()?'請填名字':!b?'請選便當':!d?'請選飲料':(r.sugar&&!S.sugar)?'請選甜度':(r.ice&&!S.ice)?'請選冰塊':'';
   const go=$('go');
-  $('goText').textContent=miss||'前往 Google 表單送出';
-  go.setAttribute('aria-disabled',miss?'true':'false');
+  $('goText').textContent=sending?'送出中…':miss||'送出點餐';
+  go.disabled=!!miss||sending;
   if(!miss){
     const p=new URLSearchParams();
     p.set(E.name,S.name.trim());p.set(E.lunch,lunch);p.set(E.drink,drink+`（總計 $${total}${over>0?`，補 $${over}`:''}）`);
     if(t[1])p.set(E.tang,t[0]);
-    go.href=FORM+'&'+p.toString();
-  }else go.href='#';
+    payload={body:p.toString(),text:`${S.name.trim()}：${$('picked').textContent}，合計 ${total} 元${over>0?`，補差價 ${over} 元`:''}`};
+  }else payload=null;
 }
+
+function openDone(txt){$('doneTxt').textContent=txt;$('done').hidden=false;try{history.pushState({done:1},'')}catch(e){}$('again').focus()}
+function closeDone(viaBack){if($('done').hidden)return;$('done').hidden=true;if(!viaBack&&history.state&&history.state.done)history.back()}
+addEventListener('popstate',()=>closeDone(true));
+$('go').addEventListener('click',async()=>{
+  if(!payload||sending)return;
+  sending=true;summary();
+  const p=payload;
+  try{
+    await fetch(FORM,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:p.body});
+    openDone(p.text);
+  }catch(e){
+    $('goText').textContent='送出失敗，請檢查網路後再試';
+    sending=false;$('go').disabled=false;return;
+  }
+  sending=false;summary();
+});
+$('again').addEventListener('click',()=>{
+  S={...S,name:'',bento:null,badd:[],drink:null,sugar:null,ice:null,tops:[],tang:'不用'};
+  closeDone();render();scrollTo({top:0});$('name').focus();
+});
+$('closeDone').addEventListener('click',()=>closeDone());
+$('done').addEventListener('click',e=>{if(e.target.id==='done')closeDone()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDone()});
 
 const toggle=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
 $('name').addEventListener('input',e=>{S.name=e.target.value;summary();save()});
@@ -226,7 +276,6 @@ on('sugar',v=>{S.sugar=v});
 on('ice',v=>{S.ice=v});
 on('tops',v=>{S.tops=toggle(S.tops,v)});
 on('tang',v=>{S.tang=v});
-$('go').addEventListener('click',e=>{if(e.currentTarget.getAttribute('aria-disabled')==='true')e.preventDefault()});
 render();
 }
 </script>
